@@ -13,7 +13,7 @@ services:
     runtime: python
     rootDir: backend
     plan: 0.5c-512mb
-    buildCommand: pip install -r requirements.txt
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput
     # Migrations run at start, not in preDeployCommand: pre-deploy commands cannot see the persistent disk.
     startCommand: python manage.py migrate --noinput && python manage.py createcachetable && gunicorn nexa.wsgi --bind 0.0.0.0:$PORT
     # Product photos live on this disk. A disk allows only one instance and makes each deploy restart the service briefly.

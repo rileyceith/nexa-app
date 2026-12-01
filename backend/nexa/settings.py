@@ -58,6 +58,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "api.middleware.AdminLocalOnlyMiddleware",
     "django.middleware.gzip.GZipMiddleware",
     "api.middleware.CorsMiddleware",
@@ -132,7 +133,8 @@ TIME_ZONE = "Africa/Harare"
 USE_I18N = True
 USE_TZ = True
 
-STATIC_URL = "static/"
+STATIC_URL = "/static/"
+STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_ROOT = Path(os.environ.get("NEXA_MEDIA_ROOT", BASE_DIR / "media"))
 MEDIA_STORAGE = os.environ.get("NEXA_MEDIA_STORAGE", "local")
 if MEDIA_STORAGE not in ("local", "r2"):

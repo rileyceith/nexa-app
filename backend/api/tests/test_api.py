@@ -89,6 +89,10 @@ class ApiTests(TestCase):
 
     @override_settings(ALLOWED_HOSTS=["testserver"])
     def test_admin_login_uses_csrf_while_bearer_api_auth_does_not(self):
+        admin_page = self.client.get("/admin/login/")
+        self.assertEqual(admin_page.status_code, 200)
+        self.assertContains(admin_page, 'href="/static/admin/css/base.css"', html=False)
+
         csrf_client = Client(enforce_csrf_checks=True)
         admin_post = csrf_client.post(
             "/admin/login/", {"username": self.user.username, "password": "irrelevant"},

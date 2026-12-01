@@ -500,8 +500,12 @@ def assistant_context(owner, year, month):
     current = month_summary(owner, year, month)
     previous = month_summary(owner, *previous_month(year, month))
     sales = m.Sale.objects.filter(owner=owner, date__range=(start, end))
-    paid = sales.filter(status=m.Sale.PAID).aggregate(total=Sum("amount"))["total"] or Decimal(0)
+    paid_sales = sales.filter(status=m.Sale.PAID)
+    paid = paid_sales.aggregate(total=Sum("amount"))["total"] or Decimal(0)
     pending = sales.filter(status=m.Sale.PENDING).aggregate(count=Count("id"), total=Sum("amount"))
+    paid_weekly = [Decimal(0)] * 4
+    for sale_date, total in paid_sales.order_by().values_list("date").annotate(total=Sum("amount")):
+        paid_weekly[min((sale_date.day - 1) // 7, 3)] += total
 
     def amount(value):
         return str(value.quantize(CENTS))
@@ -518,6 +522,7 @@ def assistant_context(owner, year, month):
         sales.exclude(product=None).values("product__category")
         .annotate(units=Sum("quantity"), revenue=Sum("amount", filter=Q(status=m.Sale.PAID))).order_by("-units")[:5]
     )
+    forecast_data = forecast({**current, "weekly_sales": paid_weekly})
     return {
         "period": current["month"],
         "currency": prefs.currency,
@@ -538,7 +543,11 @@ def assistant_context(owner, year, month):
             "count": pending["count"],
             "total": amount(pending["total"] or Decimal(0)),
         },
-        "weekly_sales": [amount(value) for value in current["weekly_sales"]],
+        "weekly_paid_revenue": [amount(value) for value in paid_weekly],
+        "forecast": {
+            scenario: {period: amount(value) for period, value in values.items()}
+            for scenario, values in forecast_data.items()
+        },
         "top_product_categories": [
             {"rank": rank, "category": row["product__category"], "units": row["units"],
              "revenue": amount(row["revenue"])}

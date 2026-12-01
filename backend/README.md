@@ -15,6 +15,7 @@ python manage.py test
 ```
 
 From the project root, `.\dev.ps1` does the migrate, cache table and server steps for you and first stops any old server on port 8000.
+Production builds collect Django static files, and WhiteNoise serves them so the Django admin remains styled when `DEBUG` is off.
 
 Migration `0007` moves product photos that were stored in the database into files under `NEXA_MEDIA_ROOT`. Run `migrate` after pulling this change.
 
